@@ -1,0 +1,107 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs} 
+
+\usepackage{hyperref} 
+
+\usepackage[margin=2.5cm]{geometry}
+
+\title{Horarios sin Choque}
+\author{Fabiola Zuluaga, Alejandro Gómez, Marializ Preciado}
+\date{Junio 2026}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    {\Large Universidad Nacional de Colombia\par}
+    \vspace{2cm}
+    {\Huge\bfseries Introducción a las Ciencias de la Computación\par}
+    \vspace{1cm}
+    {\Large Horarios sin choque: colorear conflictos académicos (teorías de grafos y planificación)\par}
+    \vfill
+    Profesor: Carlos Manuel Orrego\par
+    \vspace{1.5cm}
+    
+    Integrantes:\\
+    Fabiola Zuluaga\\
+    Alejandro Giraldo\\
+    Marializ Preciado
+    \vfill
+    Manizales, Colombia\\
+    Junio 2026
+\end{titlepage}
+
+\newpage 
+
+\section*{Resumen Breve}
+Se planteó el problema de asignar horarios a diversos cursos teniendo en cuenta que algunos no pueden quedar en la misma franja por los conflictos que existen entre ellos. Para encontrar una solución, los cursos y sus conflictos se representaron mediante grafos y utilizamos backtracking para poder desarrollar el problema.
+
+\section{Introducción}
+Poner horarios a varios cursos no es una tarea sencilla debido a los conflictos que pueden existir entre ellos. En este informe se muestra el desarrollo de una solución que permite organizar los cursos en diferentes franjas horarias cumpliendo las condiciones establecidas.
+
+\section{Descripción del problema}
+A nuestro grupo le tocó el problema de los horarios sin choque. La descripción del problema consiste en asignar horarios a diferentes cursos evitando que aquellos que tienen conflictos queden en la misma franja horaria. Para representarlo, cada curso se toma como un nodo y cada conflicto como una conexión entre ellos. Como una decisión puede afectar las opciones de los demás cursos, se utilizó backtracking para probar diferentes combinaciones hasta encontrar una solución válida.
+
+\section{Modelamiento}
+Este problema consiste en organizar varias materias en horarios diferentes sin que se presenten cruces entre ellas. Para ello, cada materia tiene varias opciones de horario y el algoritmo va probando una por una. Si una opción no genera conflictos con las materias ya asignadas, continúa con la siguiente; de lo contrario, la descarta. Cuando llega a una situación donde ninguna opción es válida, retrocede y prueba otra combinación. Este proceso se repite hasta encontrar una solución completa. Aunque en el peor caso puede revisar muchas combinaciones, el uso de poda ayuda a reducir la búsqueda al priorizar las materias con más restricciones o menos opciones disponibles.
+
+\section{Implementación}
+Primero organizamos los cursos y los conflictos entre ellos, y luego usamos un diccionario para representarlos de una forma más organizada. También creamos funciones para verificar que las asignaciones de horarios no generaran conflictos. Para encontrar una solución utilizamos el algoritmo de backtracking, apoyado por una función recursiva que prueba diferentes opciones hasta encontrar una distribución válida. Además, agregamos un contador para registrar las llamadas recursivas realizadas durante la búsqueda. Finalmente, el programa muestra la solución encontrada y verifica que no existan conflictos entre los cursos.
+
+\section{Pruebas y Resultados}
+Al realizar la prueba con dos franjas horarias vimos que todas las asignaturas podían asignarse sin presentar choques. Esto significa que el grafo puede colorearse usando solo dos colores, por lo que es un grafo bipartito.
+
+
+Se hizo una prueba con 8 cursos y 3 franjas horarias. Al ingresar los horarios, el programa detectó un conflicto entre Introducción CS y Programación. Después de ejecutar el algoritmo de backtracking, se encontró una distribución de horarios sin conflictos.
+
+\begin{center}
+\small 
+\begin{tabular}{ll}
+\toprule
+\textbf{Curso} & \textbf{Franja} \\
+\midrule
+Introducción CS & lunes 8 \\
+Cálculo & Lunes 10 \\
+Álgebra & Lunes 8 \\
+Inglés & Lunes 8 \\
+Física & Martes 8 \\
+Programación & Lunes 10 \\
+Estadística & Lunes 8 \\
+Lectoescritura & Lunes 10 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Para encontrar esta solución se realizaron 9 llamadas recursivas.
+
+\section{Conclucion}
+
+El programa logró detectar los conflictos entre los cursos y encontrar una distribución de horarios válida. Aunque al principio se nos hizo un poco difícil implementar algunas partes del código, poco a poco fuimos solucionando los problemas hasta terminar el proyecto.
+
+El algoritmo de backtracking nos ayudó mucho durante el desarrollo, ya que permitió encontrar una solución cuando había conflictos entre los horarios. Además, este proyecto nos sirvió para aprender un poco más sobre estos temas y ver cómo pueden utilizarse para resolver situaciones que se presentan en la vida real.
+\vspace{0.5cm}
+
+\begin{thebibliography}{9}
+
+\bibitem{cormen} 
+Cormen, T. H., Leiserson, C. E., Rivest, R. L., \& Stein, C. (2022). \textit{Introduction to Algorithms} (4th ed.). MIT Press.
+
+\bibitem{unal} 
+Universidad Nacional de Colombia. \textit{Proyecto Final - Introducción a las Ciencias de la Computación. Proyecto 9: Horarios sin choque: colorear conflictos académicos.}
+
+\bibitem{swhosting} 
+SW Hosting. (s.f.). \textit{¿En qué consiste el algoritmo de backtracking y cómo aplicarlo?} Comunidad Manual. \url{https://www.swhosting.com/es/comunidad/manual/en-que-consiste-el-algoritmo-de-backtracking-y-como-aplicarlo-en-c}
+
+\bibitem{wikipedia} 
+Wikipedia. (s.f.). \textit{Vuelta atrás.} \url{https://es.wikipedia.org/wiki/Vuelta_atr%C3%A1s}
+
+\bibitem{eafranco} 
+Franco, E. A. (s.f.). \textit{Estructuras de Datos: Tema 07.} \url{https://docencia.eafranco.com/materiales/estructurasdedatos/07/Tema07.pdf}
+
+\end{thebibliography}
+
+\end{document}

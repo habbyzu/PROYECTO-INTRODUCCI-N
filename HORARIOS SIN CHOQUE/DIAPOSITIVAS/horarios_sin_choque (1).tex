@@ -1,0 +1,264 @@
+\documentclass[aspectratio=169]{beamer}
+
+% ====================== PAQUETES ======================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes.geometric,arrows.meta,calc}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{graphicx}
+
+% ====================== TEMA ======================
+\usetheme{Madrid}
+\usecolortheme{whale}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+
+% ====================== PALETA DE COLORES ======================
+% Colores institucionales (azul UN) + colores de las franjas horarias
+% Lunes 8 = azul | Lunes 10 = rojo | Martes 8 = verde
+\definecolor{unazul}{RGB}{0,61,121}
+\definecolor{slotA}{RGB}{52,152,219}   % Lunes 8  -> azul
+\definecolor{slotB}{RGB}{231,76,60}    % Lunes 10 -> rojo
+\definecolor{slotC}{RGB}{39,174,96}    % Martes 8 -> verde
+\definecolor{cBoxA}{RGB}{214,168,17}   % concepto: solucion parcial (dorado)
+\definecolor{cBoxE}{RGB}{90,90,90}     % concepto: retroceso (gris oscuro)
+\definecolor{cBoxF}{RGB}{142,68,173}   % concepto: poda (morado)
+
+\setbeamercolor{structure}{fg=unazul}
+\setbeamercolor{frametitle}{bg=unazul,fg=white}
+\setbeamercolor{title}{fg=white,bg=unazul}
+\setbeamercolor{block title}{bg=unazul,fg=white}
+\setbeamercolor{block body}{bg=unazul!8,fg=black}
+
+% Caja de concepto coloreada (para los puntos clave de backtracking)
+\newtcolorbox{conceptbox}[2]{
+  colback=#1!12, colframe=#1, fonttitle=\bfseries, title=#2,
+  boxrule=1pt, arc=2mm, left=2mm, right=2mm, top=1mm, bottom=1mm
+}
+
+% Palabra clave en negrita y color, MISMO tamaño que el resto del texto
+\newcommand{\keyword}[1]{\textbf{\textcolor{unazul}{#1}}}
+
+% ====================== DATOS DE PORTADA ======================
+\title[Horarios sin choque]{Horarios sin choque: colorear conflictos académicos}
+\subtitle{Teoría de grafos y planificación}
+\author{Fabiola Zuluaga \and Alejandro Giraldo \and Marializ Preciado}
+\institute[UN Manizales]{Universidad Nacional de Colombia \\ Introducción a las Ciencias de la Computación \\ Profesor: Carlos Manuel Orrego}
+\date{Manizales, Colombia \\ Junio 2026}
+
+\begin{document}
+
+% ====================================================================
+% PORTADA
+% ====================================================================
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% ====================================================================
+% INTRODUCCIÓN  (3 diapositivas)
+% ====================================================================
+\section{Introducción}
+
+\begin{frame}{Introducción: el encargo}
+  \begin{itemize}
+    \setlength\itemsep{1.3em}
+    \item \keyword{UN Manizales} necesita programar un conjunto de cursos introductorios.
+    \item \keyword{Conflictos:} algunos cursos comparten estudiantes, profesor o sala.
+    \item \keyword{Riesgo:} una decisión temprana puede dejar a un curso sin ninguna franja disponible.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Introducción: el problema}
+  \begin{itemize}
+    \setlength\itemsep{1.3em}
+    \item \keyword{Frecuente} en los procesos de inscripción de asignaturas.
+    \item \keyword{Más cursos} $\Rightarrow$ muchas más combinaciones posibles.
+    \item \keyword{A mano:} resolverlo es poco confiable y propenso a errores.
+    \item \keyword{Solución:} representar el problema con grafos y resolverlo con backtracking.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Introducción: nuestro enfoque}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}
+        \setlength\itemsep{1.3em}
+        \item \keyword{Curso} $\rightarrow$ nodo del grafo.
+        \item \keyword{Conflicto} $\rightarrow$ arista entre dos nodos.
+        \item \keyword{Conectados} $\Rightarrow$ no pueden compartir franja.
+        \item \keyword{Backtracking:} prueba combinaciones y retrocede si una falla.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[scale=0.65, every node/.style={circle,draw,thick,minimum size=0.9cm,font=\footnotesize}]
+        \node[fill=slotA] (a) at (90:1.6)  {A};
+        \node[fill=slotB] (b) at (210:1.6) {B};
+        \node[fill=slotC] (c) at (330:1.6) {C};
+        \draw[thick] (a) -- (b);
+        \draw[thick] (b) -- (c);
+        \draw[thick] (a) -- (c);
+      \end{tikzpicture}
+      \\[2mm]
+      \footnotesize Conflicto mutuo $\Rightarrow$ se necesitan 3 colores
+      \end{center}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ====================================================================
+% DESARROLLO  (4 diapositivas)
+% ====================================================================
+\section{Desarrollo}
+
+\begin{frame}{Desarrollo: el grafo de conflictos}
+  \begin{center}
+  \begin{tikzpicture}[scale=0.85,
+      every node/.style={circle,draw,thick,minimum size=1.3cm,font=\tiny,align=center}]
+    \node[fill=slotA] (cs)   at (90:2.8)    {Intro\\CS};
+    \node[fill=slotB] (cal)  at (45:2.8)    {Cálculo};
+    \node[fill=slotC] (fis)  at (0:2.8)     {Física};
+    \node[fill=slotB] (prog) at (-45:2.8)   {Programa-\\ción};
+    \node[fill=slotA] (est)  at (-90:2.8)   {Estadística};
+    \node[fill=slotA] (alg)  at (-135:2.8)  {Álgebra};
+    \node[fill=slotB] (lec)  at (180:2.8)   {Lectoescri-\\tura};
+    \node[fill=slotA] (ing)  at (135:2.8)   {Inglés};
+
+    \draw[thick] (cs)  -- (cal);
+    \draw[thick] (cs)  -- (prog);
+    \draw[thick] (cal) -- (fis);
+    \draw[thick] (alg) -- (fis);
+    \draw[thick] (prog)-- (est);
+    \draw[thick] (ing) -- (lec);
+    \draw[thick] (est) -- (cal);
+    \draw[thick] (fis) -- (prog);
+  \end{tikzpicture}
+  \end{center}
+  \begin{center}
+    \tikz\draw[fill=slotA] (0,0) circle (0.1); \footnotesize Lunes 8 \quad
+    \tikz\draw[fill=slotB] (0,0) circle (0.1); \footnotesize Lunes 10 \quad
+    \tikz\draw[fill=slotC] (0,0) circle (0.1); \footnotesize Martes 8
+  \end{center}
+  \begin{center}
+  \footnotesize 8 cursos (nodos) y 8 conflictos (aristas): el problema completo representado como un grafo no dirigido.
+  \end{center}
+\end{frame}
+
+\begin{frame}{Desarrollo: backtracking — conceptos clave}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{conceptbox}{cBoxA}{Solución parcial}
+        Cursos que ya tienen una franja asignada.
+      \end{conceptbox}
+      \vspace{1.5mm}
+      \begin{conceptbox}{slotB}{Candidatos}
+        Franjas disponibles para el siguiente curso.
+      \end{conceptbox}
+      \vspace{1.5mm}
+      \begin{conceptbox}{slotC}{Restricciones}
+        Cursos conectados no pueden compartir franja.
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{conceptbox}{unazul}{Solución completa}
+        Todos los cursos asignados, sin conflictos.
+      \end{conceptbox}
+      \vspace{1.5mm}
+      \begin{conceptbox}{cBoxE}{Retroceso}
+        Ningún curso válido $\Rightarrow$ deshacer la última asignación.
+      \end{conceptbox}
+      \vspace{1.5mm}
+      \begin{conceptbox}{cBoxF}{Poda}
+        Asignar primero los cursos con más conflictos.
+      \end{conceptbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Desarrollo: implementación}
+  \begin{itemize}
+    \setlength\itemsep{1.2em}
+    \item \keyword{Grafo:} diccionario de conflictos, validado con la función \texttt{es\_valido}.
+    \item \keyword{Poda:} ordenamos los cursos por cantidad de conflictos antes de asignar.
+    \item \keyword{Contador:} registramos las llamadas recursivas para medir el rendimiento.
+    \item \keyword{Visualización:} con matplotlib, el horario se muestra en bloques de colores.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Desarrollo: pruebas y resultados}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \footnotesize
+      \begin{table}
+        \begin{tabular}{l c}
+          \toprule
+          \textbf{Curso} & \textbf{Franja} \\
+          \midrule
+          Introducción CS    & \cellcolor{slotA!60}Lunes 8 \\
+          Cálculo            & \cellcolor{slotB!60}Lunes 10 \\
+          Álgebra            & \cellcolor{slotA!60}Lunes 8 \\
+          Inglés             & \cellcolor{slotA!60}Lunes 8 \\
+          Física             & \cellcolor{slotC!60}Martes 8 \\
+          Programación       & \cellcolor{slotB!60}Lunes 10 \\
+          Estadística        & \cellcolor{slotA!60}Lunes 8 \\
+          Lectoescritura     & \cellcolor{slotB!60}Lunes 10 \\
+          \bottomrule
+        \end{tabular}
+      \end{table}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \small
+      \begin{itemize}
+        \setlength\itemsep{0.9em}
+        \item \keyword{2 franjas} $\Rightarrow$ el grafo es bipartito, sin choques.
+        \item \keyword{3 franjas} $\Rightarrow$ se encontró una distribución sin conflictos.
+        \item \keyword{Conflicto detectado:} Intro CS y Programación.
+        \item \keyword{9} llamadas recursivas para hallar la solución.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ====================================================================
+% CONCLUSIONES  (2 diapositivas)
+% ====================================================================
+\section{Conclusiones}
+
+\begin{frame}{Conclusiones: resultados}
+  \begin{itemize}
+    \setlength\itemsep{1.3em}
+    \item \keyword{Grafo:} representamos correctamente cursos y conflictos.
+    \item \keyword{Backtracking + poda:} encontramos soluciones de forma eficiente.
+    \item \keyword{Conflictos} detectados correctamente por el programa.
+    \item \keyword{Distribución válida} de horarios, sin choques entre cursos.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Conclusiones: aprendizajes}
+  \begin{itemize}
+    \setlength\itemsep{1.3em}
+    \item \keyword{Dificultad inicial} para implementar algunas partes del código.
+    \item \keyword{Validar} con cuidado cada asignación de horario.
+    \item \keyword{Backtracking:} pieza clave para resolver los conflictos.
+    \item \keyword{Aplicable} a situaciones reales de planificación.
+  \end{itemize}
+\end{frame}
+
+% ====================================================================
+% CIERRE
+% ====================================================================
+\begin{frame}
+  \centering
+  \includegraphics[width=0.8\textwidth]{turno_preguntas.jpg}
+\end{frame}
+
+\end{document}
